@@ -3,6 +3,10 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { loginUser, registerUser } from '../lib/api';
 
+interface ApiError extends Error {
+  message: string;
+}
+
 export default function LoginRegisterForm() {
   const [isLogin, setIsLogin] = useState(true);
   const [username, setUsername] = useState('');
@@ -28,8 +32,9 @@ export default function LoginRegisterForm() {
         setEmail('');
         setPassword('');
       }
-    } catch (err: any) {
-      alert(err.message);
+    } catch (err: unknown) {
+      const error = err as ApiError;
+      alert(error.message);
     } finally {
       setIsLoading(false);
     }

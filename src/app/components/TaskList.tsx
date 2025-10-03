@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { fetchTasks, createTask, updateTask, deleteTask, Task } from '../lib/api';
 
 type FilterStatus = 'all' | 'done' | 'undone';
@@ -21,22 +21,7 @@ export default function TaskList() {
     loadTasks();
   }, []);
 
-  useEffect(() => {
-    filterAndSortTasks();
-  }, [tasks, searchTerm, filterStatus, sortOrder]);
-
-  const loadTasks = async () => {
-    try {
-      const data = await fetchTasks();
-      setTasks(data);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const filterAndSortTasks = () => {
+  const filterAndSortTasks = useCallback(() => {
     let result = tasks;
 
     if (searchTerm) {
@@ -62,7 +47,23 @@ export default function TaskList() {
     }
 
     setFilteredTasks(result);
+  }, [tasks, searchTerm, filterStatus, sortOrder]);
+
+  useEffect(() => {
+    filterAndSortTasks();
+  }, [filterAndSortTasks]);
+
+  const loadTasks = async () => {
+    try {
+      const data = await fetchTasks();
+      setTasks(data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsLoading(false);
+    }
   };
+
 
   const addTask = async () => {
     if (!newTitle.trim()) return;
